@@ -1,0 +1,237 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lanchonete — Cardápio e Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Lanchonete API</a>
+            <div class="d-flex flex-wrap align-items-center gap-2" id="authStatusArea">
+                <span class="badge text-bg-secondary" id="userBadge">Não autenticado</span>
+                <button type="button" class="btn btn-outline-light btn-sm" id="btnAbrirLogin" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    Entrar
+                </button>
+                <button type="button" class="btn btn-light btn-sm" id="btnAbrirCadastro" data-bs-toggle="modal" data-bs-target="#cadastroModal">
+                    Criar Conta
+                </button>
+                <button type="button" class="btn btn-outline-warning btn-sm d-none" id="btnSair">
+                    Sair
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div id="alertBox"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Cardápio</h2>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAtualizarProdutos">Atualizar</button>
+                </div>
+                <div class="row g-3" id="produtosGrid"></div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Pedido Atual</h2>
+                        <ul class="list-group list-group-flush mb-3" id="carrinhoLista">
+                            <li class="list-group-item text-muted">Nenhum item adicionado.</li>
+                        </ul>
+                        <div class="d-flex justify-content-between fw-bold mb-3">
+                            <span>Total estimado:</span>
+                            <span id="totalEstimado">R$ 0,00</span>
+                        </div>
+                        <button type="button" class="btn btn-success w-100" id="btnFinalizarPedido" disabled>
+                            Finalizar Pedido
+                        </button>
+                        <div class="form-text mt-2" id="dicaPedido">
+                            Faça login para enviar o pedido ao servidor. (Máx. 100 por item)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm d-none" id="adminProdutoCard">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Novo Produto (Admin)</h2>
+                        <form id="formProduto">
+                            <div class="mb-2">
+                                <label class="form-label" for="prodNome">Nome (máx. 80)</label>
+                                <input type="text" class="form-control" id="prodNome" maxlength="80" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="prodCategoria">Categoria (máx. 40)</label>
+                                <input type="text" class="form-control" id="prodCategoria" value="Lanche" maxlength="40" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="prodDescricao">Descrição (máx. 200)</label>
+                                <input type="text" class="form-control" id="prodDescricao" maxlength="200" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="prodPreco">Preço (R$ 0,01 a 9.999,99)</label>
+                                <input type="number" step="0.01" min="0.01" max="9999.99" class="form-control" id="prodPreco" required />
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Cadastrar Produto</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-5">
+            <h2 class="h4 mb-3">Histórico de Pedidos</h2>
+            <div class="table-responsive bg-white shadow-sm rounded">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Status</th>
+                            <th>Itens</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pedidosTabela">
+                        <tr><td colspan="4" class="text-muted">Faça login para visualizar os pedidos.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Login -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formLogin">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Entrar na Lanchonete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="loginEmail">E-mail</label>
+                            <input type="email" class="form-control" id="loginEmail" maxlength="150" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="loginSenha">Senha</label>
+                            <input type="password" class="form-control" id="loginSenha" maxlength="100" required />
+                        </div>
+                        <div class="border-top pt-3 mt-3">
+                            <small class="text-muted d-block mb-2">Teste rápido como cliente:</small>
+                            <button type="button" class="btn btn-outline-success btn-sm w-100" id="btnLoginClienteDemo">
+                                Entrar como Cliente (cliente@lanchonete.com)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-dark">Autenticar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cadastro de Cliente -->
+    <div class="modal fade" id="cadastroModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formCadastro">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Criar Conta de Cliente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="cadNome">Nome completo (máx. 100)</label>
+                            <input type="text" class="form-control" id="cadNome" maxlength="100" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="cadEmail">E-mail (máx. 150)</label>
+                            <input type="email" class="form-control" id="cadEmail" maxlength="150" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="cadSenha">Senha (mín. 6 caracteres)</label>
+                            <input type="password" class="form-control" id="cadSenha" minlength="6" maxlength="100" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Cadastrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Produto (Admin) -->
+    <div class="modal fade" id="editarProdutoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formEditarProduto">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Editar Produto</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editProdId" />
+                        <div class="mb-2">
+                            <label class="form-label" for="editProdNome">Nome (máx. 80)</label>
+                            <input type="text" class="form-control" id="editProdNome" maxlength="80" required />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="editProdCategoria">Categoria (máx. 40)</label>
+                            <input type="text" class="form-control" id="editProdCategoria" maxlength="40" required />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="editProdDescricao">Descrição (máx. 200)</label>
+                            <input type="text" class="form-control" id="editProdDescricao" maxlength="200" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="editProdPreco">Preço (R$ 0,01 a 9.999,99)</label>
+                            <input type="number" step="0.01" min="0.01" max="9999.99" class="form-control" id="editProdPreco" required />
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editProdDisponivel" />
+                            <label class="form-check-label" for="editProdDisponivel">Disponível no cardápio</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmar Exclusão de Produto (Admin) -->
+    <div class="modal fade" id="excluirProdutoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Excluir Produto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="excluirProdId" />
+                    <p class="mb-0">Tem certeza que deseja excluir <strong id="excluirProdNome"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnConfirmarExclusao">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

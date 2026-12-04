@@ -1,0 +1,6 @@
+@LanchoneteApi_HostAddress = http://localhost:5117
+
+GET {{LanchoneteApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
